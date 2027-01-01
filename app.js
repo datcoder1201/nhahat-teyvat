@@ -253,7 +253,7 @@
 
     document.getElementById("statOpeningCount").textContent = `${openCnt}/6`;
     document.getElementById("statGuestCount").textContent = `${guestCnt}/4`;
-    document.getElementById("statCastCount").textContent = `${castIds.length}/26`;
+    document.getElementById("statCastCount").textContent = `${castIds.length}/28`;
     document.getElementById("statActsReady").textContent = `${actsReady}/12`;
     document.getElementById("statVigorLeft").textContent = `${Math.max(0, vigorTotal - vigorUsed)}/${vigorTotal}`;
 
@@ -378,20 +378,17 @@
     });
 
     document.getElementById("pickedStatsRow").innerHTML = [
-      `<span class="pstat">Tổng ${castIds.length}/26</span>`,
+      `<span class="pstat">Tổng ${castIds.length}/28</span>`,
       ...ELEMENT_ORDER.filter((e) => elCounts[e] > 0).map(
         (e) => `<span class="pstat" style="color:${ELEMENT_META[e].color}">${ELEMENT_META[e].short} ×${elCounts[e]}</span>`
       )
     ].join("");
 
-    const needed = Math.max(0, 22 - castIds.length);
-    const bonusLeft = Math.max(0, 26 - castIds.length);
+    const needed = Math.max(0, 28 - castIds.length);
     document.getElementById("pickedSubText").textContent =
       needed > 0
-        ? `Cần thêm ${needed} người nữa để đủ 22 (tính cả Mở Màn và Thay Thế).`
-        : bonusLeft > 0
-        ? `Đã đủ 22 người. Thêm ${bonusLeft} người nữa để đạt mốc tối đa 26.`
-        : "Đã đủ tối đa 26 nhân sự.";
+        ? `Cần thêm ${needed} người nữa để đủ 28 (tính cả Mở Màn và Thay Thế).`
+        : "Đã đủ 28 nhân sự cho mức khó nhất.";
 
     const wrap = document.getElementById("pickedListWrap");
     if (state.pickedIds.length === 0) {
@@ -935,14 +932,12 @@
     document.getElementById("blessingDesc").textContent = BLESSING_INFO[state.blessingLevel] || "";
 
     const count = getActiveCastIds().length;
-    document.getElementById("castBonusLabel").textContent = `${count} / 26 nhân sự`;
-    document.getElementById("castBonusFill").style.width = `${Math.min(100, (count / 26) * 100)}%`;
+    document.getElementById("castBonusLabel").textContent = `${count} / 28 nhân sự`;
+    document.getElementById("castBonusFill").style.width = `${Math.min(100, (count / 28) * 100)}%`;
     document.getElementById("castBonusDesc").textContent =
-      count < 22
-        ? `Cần thêm ${22 - count} người nữa để đủ 22.`
-        : count < 26
-        ? `Đã đủ 22 người. Thêm ${26 - count} người nữa để lấy buff tối đa.`
-        : "Đã đạt mốc 26 nhân sự.";
+      count < 28
+        ? `Cần thêm ${28 - count} người nữa để đủ 28 nhân vật cho mức khó nhất.`
+        : "Đã đủ mốc 28 nhân sự.";
 
     const counts = {};
     ELEMENT_ORDER.forEach((e) => (counts[e] = 0));
