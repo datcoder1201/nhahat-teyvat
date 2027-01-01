@@ -1,0 +1,43 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" fill="none">
+  <defs>
+    <radialGradient id="bg" cx="50%" cy="35%" r="68%">
+      <stop offset="0%" stop-color="#3c2f5d"/>
+      <stop offset="60%" stop-color="#221c30"/>
+      <stop offset="100%" stop-color="#14101d"/>
+    </radialGradient>
+    <linearGradient id="gold" x1="12" y1="8" x2="54" y2="56" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#f3d68b"/>
+      <stop offset="50%" stop-color="#d4a44d"/>
+      <stop offset="100%" stop-color="#a87928"/>
+    </linearGradient>
+    <linearGradient id="moon" x1="18" y1="14" x2="46" y2="46" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#fff7e2"/>
+      <stop offset="100%" stop-color="#d7b6ff"/>
+    </linearGradient>
+  </defs>
+
+  <!-- Huy hiệu nền đêm -->
+  <circle cx="32" cy="32" r="30" fill="url(#bg)" stroke="url(#gold)" stroke-width="2.2"/>
+  <circle cx="32" cy="32" r="25.5" stroke="url(#gold)" stroke-opacity="0.35" stroke-width="1" stroke-dasharray="2.5 3"/>
+
+  <!-- Rèm sân khấu vén hai bên -->
+  <path d="M12.5 18.5C15 24 14.5 34 11 42.5C15.5 41.2 19.2 38.6 20.6 34.4C18.5 31 18.2 24.5 21.5 16.5C18 16.5 15 17.2 12.5 18.5Z" fill="#5e4996" fill-opacity="0.72" stroke="url(#gold)" stroke-width="0.9"/>
+  <path d="M51.5 18.5C49 24 49.5 34 53 42.5C48.5 41.2 44.8 38.6 43.4 34.4C45.5 31 45.8 24.5 42.5 16.5C46 16.5 49 17.2 51.5 18.5Z" fill="#5e4996" fill-opacity="0.72" stroke="url(#gold)" stroke-width="0.9"/>
+
+  <!-- Mái vòm sân khấu trên cùng -->
+  <path d="M16 17.5C22.5 13.8 41.5 13.8 48 17.5" stroke="url(#gold)" stroke-width="1.6" stroke-linecap="round"/>
+
+  <!-- Vầng trăng khuyết & ngôi sao Teyvat trung tâm -->
+  <path d="M36.8 20.8C29.7 19.8 22.8 24.6 21.6 31.8C20.4 39 25.2 45.8 32.4 47C36.6 47.7 40.7 46.2 43.5 43.4C37.7 44.8 31.5 41.8 29.5 36.2C27.5 30.6 30.1 24.4 35.4 21.6C35.9 21.3 36.3 21 36.8 20.8Z" fill="url(#moon)"/>
+
+  <!-- Sao 4 cánh đặc trưng -->
+  <path d="M39.5 23.5L41.4 29.1L47 31L41.4 32.9L39.5 38.5L37.6 32.9L32 31L37.6 29.1L39.5 23.5Z" fill="url(#gold)"/>
+  <circle cx="39.5" cy="31" r="1.8" fill="#fff9ea"/>
+
+  <!-- Hai hạt sáng lấp lánh nhỏ -->
+  <circle cx="24" cy="21" r="1.2" fill="#f3d68b"/>
+  <circle cx="46" cy="44" r="1" fill="#d7b6ff"/>
+
+  <!-- Sàn sân khấu cong dưới đáy -->
+  <path d="M18 50.5C26 47.8 38 47.8 46 50.5" stroke="url(#gold)" stroke-width="1.5" stroke-linecap="round"/>
+</svg>
