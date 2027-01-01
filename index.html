@@ -1,0 +1,418 @@
+<!doctype html>
+<html lang="vi">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Nhà Hát Teyvat · Bàn Xếp Đội Nhà Hát Giả Tưởng</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link
+    href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@400;500;600;700&family=Lora:ital,wght@0,500;0,600;0,700;1,500&display=swap"
+    rel="stylesheet"
+  />
+  <link rel="stylesheet" href="styles.css" />
+</head>
+<body>
+  <header class="topbar">
+    <div class="topbar-inner">
+      <div class="brand">
+        <div class="brand-crest" aria-hidden="true">
+          <svg viewBox="0 0 36 36" fill="none">
+            <path d="M18 3L22 14L33 18L22 22L18 33L14 22L3 18L14 14L18 3Z" stroke="currentColor" stroke-width="1.6" fill="rgba(197,155,75,0.16)"/>
+            <circle cx="18" cy="18" r="4" fill="currentColor"/>
+          </svg>
+        </div>
+        <div class="brand-text">
+          <h1>Nhà Hát Teyvat</h1>
+          <div class="brand-meta">
+            <span id="seasonLabelHeader" class="mode-tag">Sổ tay lập đội đa mùa</span>
+            <span id="headerSeasonPills" class="header-el-pills"></span>
+          </div>
+        </div>
+      </div>
+
+      <nav class="view-tabs" aria-label="Chế độ xem">
+        <button class="view-tab active" data-view="select" type="button">Chọn Nhân Vật</button>
+        <button class="view-tab" data-view="planner" type="button">Xếp M1–M10 &amp; Thánh Bài</button>
+        <button class="view-tab" data-view="matrix" type="button">Bảng Thể Lực</button>
+        <button class="view-tab" data-view="summary" type="button">Thiết Lập &amp; Ghi Chú</button>
+      </nav>
+
+      <div class="topbar-actions">
+        <button id="btnCopyPlan" class="btn btn-ghost" type="button">Sao Chép</button>
+        <button id="btnMoreMenu" class="btn btn-ghost btn-icon" type="button" aria-label="Tùy chọn thêm" title="Lưu / Nhập / Đặt lại">⋯</button>
+        <div id="moreMenu" class="dropdown-menu" hidden>
+          <button type="button" data-action="export-json">Xuất file JSON</button>
+          <button type="button" data-action="import-json">Nhập file JSON</button>
+          <button type="button" data-action="clear-picks">Bỏ chọn danh sách đã nhặt</button>
+          <button type="button" data-action="clear-acts">Xóa đội trên 12 màn</button>
+          <button type="button" data-action="reset-all" class="danger-item">Đặt lại toàn bộ</button>
+        </div>
+        <input id="importFileInput" type="file" accept="application/json" hidden />
+      </div>
+    </div>
+  </header>
+
+  <main class="shell">
+    <!-- Thanh chọn 3 nguyên tố của mùa & thống kê nhanh -->
+    <section class="stage-banner" aria-label="Chọn nguyên tố mùa và thống kê">
+      <div class="season-el-selector">
+        <span class="strip-title">Nguyên tố mùa (tối đa 3):</span>
+        <div id="seasonElementToggles" class="season-el-toggles"></div>
+      </div>
+
+      <div class="metrics-strip">
+        <div class="metric-item">
+          <span class="metric-value" id="statOpeningCount">0/6</span>
+          <span class="metric-label">Mở màn</span>
+        </div>
+        <div class="metric-item">
+          <span class="metric-value" id="statGuestCount">0/4</span>
+          <span class="metric-label">Thay thế</span>
+        </div>
+        <div class="metric-item">
+          <span class="metric-value" id="statCastCount">0/26</span>
+          <span class="metric-label">Tổng nhân sự</span>
+        </div>
+        <div class="metric-item">
+          <span class="metric-value" id="statActsReady">0/12</span>
+          <span class="metric-label">Màn đủ 4</span>
+        </div>
+        <div class="metric-item">
+          <span class="metric-value" id="statVigorLeft">0/0</span>
+          <span class="metric-label">Thể lực còn</span>
+        </div>
+      </div>
+    </section>
+
+    <div id="globalAlert" class="global-alert" hidden role="status"></div>
+
+    <!-- VIEW 1: Chọn nhân vật (Mặc định) -->
+    <section id="view-select" class="view-section active">
+      <div class="select-layout">
+        <!-- Cột trái: Toàn bộ nhân vật cả 7 nguyên tố -->
+        <div class="select-left">
+          <div class="surface-card">
+            <div class="section-head-inline">
+              <div>
+                <h2>Danh Sách Nhân Vật (Đầy Đủ 7 Nguyên Tố)</h2>
+                <p class="panel-sub">Đổi 3 nguyên tố mùa ở thanh trên là lọc tự động theo mùa mới. Bấm để tự nhặt vào danh sách của anh.</p>
+              </div>
+            </div>
+
+            <div class="pool-toolbar">
+              <input id="poolSearch" type="search" placeholder="Tìm tên, vũ khí hoặc vai trò..." aria-label="Tìm nhân vật" />
+              <div class="filter-pills" id="poolElFilters"></div>
+              <div class="filter-pills" id="poolSubFilters">
+                <button type="button" class="fpill active" data-sub="all">Mọi độ hiếm</button>
+                <button type="button" class="fpill" data-sub="5">5★</button>
+                <button type="button" class="fpill" data-sub="4">4★</button>
+                <button type="button" class="fpill" data-sub="picked">Đã chọn</button>
+                <button type="button" class="fpill" data-sub="unpicked">Chưa chọn</button>
+              </div>
+            </div>
+
+            <div id="fullPoolGrid" class="pick-grid"></div>
+          </div>
+        </div>
+
+        <!-- Cột phải sticky: 6 Mở Màn + 4 Diễn Viên Thay Thế + Danh sách đã nhặt -->
+        <aside class="picked-panel" aria-label="Mở màn, Thay thế và Đã nhặt">
+          <!-- 6 Nhân Vật Mở Màn -->
+          <div class="opening-box">
+            <div class="section-head-inline">
+              <div>
+                <h2>6 Nhân Vật Mở Màn</h2>
+                <p class="panel-sub">Bấm từng ô để chọn từ danh sách full 7 hệ.</p>
+              </div>
+              <div class="inline-head-actions">
+                <span class="count-pill lunar" id="openingCountPill">0/6</span>
+                <button type="button" id="btnClearOpeningAll" class="link-btn danger">Xóa</button>
+              </div>
+            </div>
+            <div id="openingSlotsGrid" class="opening-slots-grid"></div>
+          </div>
+
+          <!-- 4 Diễn Viên Thay Thế / Khách Mời -->
+          <div class="guest-box">
+            <div class="section-head-inline">
+              <div>
+                <h2>4 Diễn Viên Thay Thế</h2>
+                <p class="panel-sub">Khách mời ngoại lệ, không giới hạn nguyên tố mùa.</p>
+              </div>
+              <div class="inline-head-actions">
+                <span class="count-pill gold" id="guestCountPill">0/4</span>
+                <button type="button" id="btnClearGuestAll" class="link-btn danger">Xóa</button>
+              </div>
+            </div>
+            <div id="guestSlotsGrid" class="guest-slots-grid"></div>
+          </div>
+
+          <!-- Danh sách nhân vật đã nhặt -->
+          <div class="picked-box">
+            <div class="section-head-inline">
+              <div>
+                <h2>Đã Nhặt Vào Mùa</h2>
+                <p class="panel-sub" id="pickedSubText">Cần 22 người để vào Chế độ Ánh Trăng, tối đa 26.</p>
+              </div>
+              <button type="button" id="btnClearPicks" class="link-btn danger">Bỏ hết</button>
+            </div>
+
+            <div class="picked-stats-row" id="pickedStatsRow"></div>
+            <div id="pickedListWrap" class="picked-list-wrap"></div>
+
+            <button type="button" id="btnGoPlanner" class="btn btn-gold" style="width:100%;">Sang Xếp M1–M10 &amp; Thánh Bài →</button>
+          </div>
+        </aside>
+      </div>
+    </section>
+
+    <!-- VIEW 2: Xếp M1-M10 rồi đến 2 màn Thánh Bài -->
+    <section id="view-planner" class="view-section">
+      <div class="planner-grid">
+        <!-- Cột trái: 6 Mở Màn + 4 Thay Thế + Đã nhặt -->
+        <aside class="roster-panel" aria-label="Nhân vật sẵn sàng xếp team">
+          <div class="panel-head">
+            <div>
+              <h2>Nhân Vật Của Anh</h2>
+              <p class="panel-sub" id="activeActHint">Chọn một màn bên phải rồi bấm nhân vật để xếp vào.</p>
+            </div>
+            <button id="btnBackToSelect" class="btn btn-dark-sm" type="button">← Chọn lại</button>
+          </div>
+
+          <div class="roster-filters">
+            <input id="rosterSearch" type="search" placeholder="Tìm nhanh..." aria-label="Tìm nhân vật đã chọn" />
+            <div class="filter-pills" id="plannerFilters"></div>
+            <label class="mini-check">
+              <input type="checkbox" id="chkOnlyAvailable" />
+              Chỉ hiện người còn thể lực
+            </label>
+          </div>
+
+          <div id="plannerRosterScroll" class="planner-roster-scroll"></div>
+
+          <div class="roster-legend">
+            <span><i class="vdot full"></i><i class="vdot full"></i> Còn 2 lượt</span>
+            <span><i class="vdot full"></i><i class="vdot"></i> Còn 1 lượt</span>
+            <span><i class="vdot"></i><i class="vdot"></i> Hết lượt</span>
+          </div>
+        </aside>
+
+        <!-- Cột phải: M1-M10 ở trên, 2 màn Thánh Bài để sau cùng -->
+        <section class="acts-panel" aria-label="M1 đến M10 và 2 màn Thánh Bài">
+          <div class="acts-head">
+            <div>
+              <h2>Lộ Trình M1–M10 &amp; 2 Màn Thánh Bài</h2>
+              <p class="panel-sub">Tự bấm chọn hoặc kéo thả nhân vật. Có thể gõ ghi chú riêng (tên boss/quái) trên từng màn.</p>
+            </div>
+            <div class="acts-head-right">
+              <div class="preset-bar" aria-label="Phương án lưu">
+                <span class="preset-label">Phương án:</span>
+                <button type="button" class="preset-btn active" data-preset="A">A</button>
+                <button type="button" class="preset-btn" data-preset="B">B</button>
+                <button type="button" class="preset-btn" data-preset="C">C</button>
+              </div>
+              <button type="button" id="btnClearCurrentActs" class="btn btn-ghost-dark" style="padding:5px 12px;font-size:12px;">Xóa hết màn</button>
+            </div>
+          </div>
+
+          <div class="act-group">
+            <div class="act-group-header">
+              <h3>10 Màn Chính (M1–M10)</h3>
+              <span class="group-note">M3, M6, M8, M10 đánh dấu mốc Boss (không khóa tên boss)</span>
+            </div>
+            <div id="mainActsList" class="acts-list"></div>
+          </div>
+
+          <div class="act-group">
+            <div class="act-group-header">
+              <h3>2 Màn Thánh Bài (TB-I &amp; TB-II)</h3>
+              <span class="group-note">Nhớ đánh xong cả 2 màn này trước khi kết thúc Màn 10</span>
+            </div>
+            <div id="arcanaActsList" class="acts-list arcana-grid"></div>
+          </div>
+        </section>
+      </div>
+    </section>
+
+    <!-- VIEW 3: Ma trận thể lực -->
+    <section id="view-matrix" class="view-section">
+      <div class="surface-card">
+        <div class="panel-head">
+          <div>
+            <h2>Bảng Phân Bổ Thể Lực</h2>
+            <p class="panel-sub">Gồm 6 Mở Màn, 4 Thay Thế và danh sách đã nhặt. Thứ tự cột: M1–M10 rồi TB-I, TB-II.</p>
+          </div>
+          <div class="matrix-filters">
+            <select id="matrixElFilter" aria-label="Lọc nhóm trên bảng">
+              <option value="all">Tất cả nhân sự</option>
+              <option value="opening">Chỉ 6 Mở Màn</option>
+              <option value="guest">Chỉ 4 Thay Thế</option>
+              <option value="Pyro">Chỉ Hỏa</option>
+              <option value="Hydro">Chỉ Thủy</option>
+              <option value="Electro">Chỉ Lôi</option>
+              <option value="Cryo">Chỉ Băng</option>
+              <option value="Anemo">Chỉ Phong</option>
+              <option value="Geo">Chỉ Nham</option>
+              <option value="Dendro">Chỉ Thảo</option>
+              <option value="unused">Chỉ người còn thể lực</option>
+            </select>
+          </div>
+        </div>
+        <div class="matrix-scroll">
+          <table id="vigorMatrixTable" class="vigor-matrix"></table>
+        </div>
+      </div>
+    </section>
+
+    <!-- VIEW 4: Thiết lập & Ghi chú -->
+    <section id="view-summary" class="view-section">
+      <div class="summary-grid">
+        <div class="surface-card">
+          <h2>Thiết Lập Mùa</h2>
+          <p class="panel-sub">Lưu tên mùa và mức Chúc Phúc Rực Rỡ để tiện so sánh giữa các tháng.</p>
+
+          <div class="setting-block">
+            <label for="seasonNameInput">Tên mùa / Ghi nhãn</label>
+            <input type="text" id="seasonNameInput" class="text-input" placeholder="Ví dụ: Tháng 1/2027 (Lôi · Băng · Phong)" maxlength="60" />
+          </div>
+
+          <div class="setting-block">
+            <label for="rngBlessing">Cấp Chúc Phúc Rực Rỡ</label>
+            <div class="range-row">
+              <input type="range" id="rngBlessing" min="0" max="4" value="2" />
+              <span id="blessingVal" class="range-val">Lv.2</span>
+            </div>
+            <p class="hint-text" id="blessingDesc"></p>
+          </div>
+
+          <div class="setting-block">
+            <div class="buff-meter-head">
+              <span>Mốc Nhân Sự Vào Mùa</span>
+              <strong id="castBonusLabel">0 / 26 nhân sự</strong>
+            </div>
+            <div class="buff-bar"><div class="buff-bar-fill" id="castBonusFill"></div></div>
+            <p class="hint-text" id="castBonusDesc"></p>
+          </div>
+        </div>
+
+        <div class="surface-card">
+          <h2>Thống Kê Nguyên Tố &amp; Ghi Chú</h2>
+          <p class="panel-sub">Tính gộp cả 6 Mở Màn, 4 Thay Thế và nhân vật anh đã nhặt.</p>
+
+          <div class="setting-block">
+            <div id="elementBreakdown" class="element-breakdown"></div>
+          </div>
+
+          <div class="setting-block">
+            <label for="seasonNotes">Ghi chú cá nhân</label>
+            <textarea id="seasonNotes" rows="6" placeholder="Ghi chú đội hình, cung mệnh, boss mùa này hoặc người định mượn..."></textarea>
+          </div>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <!-- Modal chọn nhân vật cho 1 ô Mở Màn hoặc 1 ô Thay Thế -->
+  <div id="slotPickerModal" class="modal-backdrop" hidden>
+    <div class="modal-card modal-wide" role="dialog" aria-modal="true" aria-labelledby="slotPickerTitle">
+      <div class="modal-head">
+        <h3 id="slotPickerTitle">Chọn nhân vật</h3>
+        <button type="button" class="modal-close" id="btnCloseSlotPicker" aria-label="Đóng">×</button>
+      </div>
+      <div class="modal-sub-toolbar">
+        <input id="slotPickerSearch" type="search" placeholder="Tìm nhanh nhân vật..." />
+        <button type="button" id="btnClearPickedSlot" class="btn btn-danger-outline" style="padding:6px 12px;font-size:12px;">Tháo ô này</button>
+      </div>
+      <div id="slotPickerElPills" class="filter-pills" style="margin-bottom:10px;"></div>
+      <div id="slotPickerGrid" class="opening-picker-grid"></div>
+    </div>
+  </div>
+
+  <!-- Modal thêm nhân vật ngoài list / chỉnh sửa -->
+  <div id="charModal" class="modal-backdrop" hidden>
+    <div class="modal-card" role="dialog" aria-modal="true" aria-labelledby="charModalTitle">
+      <div class="modal-head">
+        <h3 id="charModalTitle">Thêm Nhân Vật Ngoài Danh Sách</h3>
+        <button type="button" class="modal-close" id="btnCloseCharModal" aria-label="Đóng">×</button>
+      </div>
+      <form id="charForm" class="char-form">
+        <input type="hidden" id="fId" />
+        <div class="form-row-2">
+          <label class="field">
+            <span>Tên nhân vật</span>
+            <input type="text" id="fName" required maxlength="36" placeholder="Nhập tên nhân vật" />
+          </label>
+          <label class="field">
+            <span>Nguyên tố</span>
+            <select id="fElement">
+              <option value="Pyro">Hỏa (Pyro)</option>
+              <option value="Hydro">Thủy (Hydro)</option>
+              <option value="Electro">Lôi (Electro)</option>
+              <option value="Cryo">Băng (Cryo)</option>
+              <option value="Anemo">Phong (Anemo)</option>
+              <option value="Geo">Nham (Geo)</option>
+              <option value="Dendro">Thảo (Dendro)</option>
+            </select>
+          </label>
+        </div>
+
+        <div class="form-row-3">
+          <label class="field">
+            <span>Độ hiếm</span>
+            <select id="fRarity">
+              <option value="5">5★</option>
+              <option value="4">4★</option>
+            </select>
+          </label>
+          <label class="field">
+            <span>Vai trò</span>
+            <select id="fRole">
+              <option value="Main DPS">Main DPS</option>
+              <option value="Sub-DPS">Sub-DPS</option>
+              <option value="Support">Support</option>
+              <option value="Healer">Healer</option>
+              <option value="Shielder">Shielder</option>
+            </select>
+          </label>
+          <label class="field">
+            <span>Thể lực tối đa</span>
+            <input type="number" id="fMaxVigor" min="1" max="4" value="2" />
+          </label>
+        </div>
+
+        <div class="form-row-2">
+          <label class="field">
+            <span>Vũ khí</span>
+            <select id="fWeapon">
+              <option value="Kiếm">Kiếm</option>
+              <option value="Trọng kiếm">Trọng kiếm</option>
+              <option value="Thương">Thương</option>
+              <option value="Cung">Cung</option>
+              <option value="Pháp khí">Pháp khí</option>
+            </select>
+          </label>
+          <label class="field">
+            <span>Ghi chú ngắn</span>
+            <input type="text" id="fNote" maxlength="60" placeholder="Cung mệnh, build..." />
+          </label>
+        </div>
+
+        <div class="modal-foot">
+          <button type="button" id="btnDeleteChar" class="btn btn-danger-outline">Xóa thẻ này</button>
+          <div class="modal-foot-right">
+            <button type="button" id="btnCancelChar" class="btn btn-ghost-dark">Hủy</button>
+            <button type="submit" class="btn btn-gold">Lưu Nhân Vật</button>
+          </div>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- Toast -->
+  <div id="toast" class="toast" hidden role="status" aria-live="polite"></div>
+
+  <script src="data.js"></script>
+  <script src="app.js"></script>
+</body>
+</html>
